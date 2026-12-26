@@ -1,4 +1,6 @@
-# Life OS
+# LifeOS
+
+my personal life operating system
 
 A calm habit game and journal that runs in the browser and from the iPhone Home Screen.
 
