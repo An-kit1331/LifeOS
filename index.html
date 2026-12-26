@@ -31,8 +31,8 @@ main{max-width:680px;margin:auto;padding:0 16px}.card{background:var(--card);bor
 #scene[data-t=dawn]{--s1:#f3b095;--s2:#fdeacf;--h1:#d3b3a6;--h2:#8f9f96;--w1:#a9cdc0;--w2:#2f8288;--sun:#fff6dc}
 #scene[data-t=dusk]{--s1:#e8907c;--s2:#fbd6a8;--h1:#b98a8c;--h2:#77647a;--w1:#c9958c;--w2:#3a6473;--sun:#ffe9b0;--si:#2b1d29}
 #scene[data-t=night]{--s1:#0b2833;--s2:#215a64;--h1:#174a54;--h2:#0f3841;--w1:#19535d;--w2:#092a33;--sun:#f3f1d8;--si:#ecf6ef}
-#top{position:relative;max-width:680px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;display:flex;justify-content:space-between;gap:12px}
-#top h1{font-size:33px}#top p{margin:2px 0;font-weight:600}#gear{width:44px;flex:none;padding:10px}
+#top{position:relative;z-index:1;max-width:680px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;display:flex;justify-content:space-between;gap:4px}
+#top h1{font-size:33px}#top p{margin:2px 0;font-weight:600}#gear,#bgm{width:44px;height:44px;flex:none;padding:10px}#bgm{margin-left:auto}#bgm .off{display:none}#bgm[aria-pressed=false] .off{display:block}#bgm[aria-pressed=false] .nt{opacity:.55}
 #river{display:block;width:min(100%,560px);margin:-34px auto 0;overflow:visible}
 #river text{font:700 14px Nunito,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#0d3a42;stroke-width:3.5px;stroke-linejoin:round}
 .isle{cursor:pointer;outline:none}.isle:focus-visible .land{stroke:#fff;stroke-width:4}
@@ -43,6 +43,7 @@ main{max-width:680px;margin:auto;padding:0 16px}.card{background:var(--card);bor
 </style>
 <header id="scene" data-t="day">
  <div id="top"><div><h1 id="hTitle">Life OS</h1><p id="hSub">Opening your river</p></div>
+ <button id="bgm" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="nt"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></g><path class="off" d="M3 3l18 18"/></svg></button>
  <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
  <svg id="river" viewBox="0 0 390 332" role="group" aria-label="Your five islands"></svg>
  <div id="stats"></div>
@@ -81,6 +82,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:min(100%
 <dialog id="calm"><div><h2 id="cName" style="margin:0"></h2><div id="orb" role="timer"></div><p id="cHint"></p><button id="cStop" class="alt" style="border-color:#4c858c">Stop without points</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
+<script src="music.js"></script>
 <script>
 {
 /* ---------- 1. THE GAME RULES. Change these to change the game. ---------- */
@@ -163,6 +165,7 @@ function habSheet(h){const a=sums(),H=HAB[h],L=a.lvl[h],lo=need(L),hi=need(L+1),
  <h3 style="margin-top:18px">Proof, ${PTS.proof} points</h3><p class="soft">Something you can show or explain. Ideas: ${H.proof.map(esc).join('; ')}.</p><textarea id="pf-${h}" aria-label="Your proof" data-draft="pf-${h}" placeholder="What did you do, and how do you know it worked?"></textarea><p class="soft" id="pErr" role="alert"></p><button class="go" style="width:100%" data-do="proof" data-h="${h}">Add proof</button>
  <p class="soft" style="margin-top:14px">${esc(H.why)} So ${Math.round(SHARE*100)}% of these points also go to ${HAB[H.feeds].n}.</p></div>`,()=>habSheet(h))}
 function setSheet(){const c=cfg();open(`${head('Settings')}<h3 style="margin-top:14px">Your time blocks</h3>${c.blocks.map((b,i)=>`<label for="bn${i}">Block ${i+1}</label><input id="bn${i}" value="${esc(b.n)}"><div class="row" style="margin-top:6px"><input id="ba${i}" type="time" value="${esc(b.a)}" aria-label="Starts"><span>to</span><input id="bz${i}" type="time" value="${esc(b.z)}" aria-label="Ends"></div>`).join('')}
+ <h3 style="margin-top:22px">Music</h3><label for="mv">Volume</label><input id="mv" type="range" min="5" max="100" value="${Math.round(music().v*100)}" style="padding:0;accent-color:var(--go)"><p class="soft">Turn it on or off with the note at the top of the screen. On iPhone it stays quiet in silent mode.</p>
  <h3 style="margin-top:22px">Reward to save for</h3><label for="rn">What is it?</label><input id="rn" value="${esc(c.reward)}" placeholder="Something you'd enjoy"><label for="rg">Cost in rupees</label><input id="rg" type="number" inputmode="decimal" min="0" value="${esc(c.goal||'')}"><p class="soft" id="sErr" role="alert"></p><button class="go" style="width:100%" data-do="saveSet">Save settings</button>
  <h3 style="margin-top:26px">Your wins</h3><p class="soft">Rename, hide or add wins. Past points stay as they were.</p><button class="alt" data-do="editQ" data-id="">Add a win</button>${KEYS.map(h=>`<p style="margin-top:14px"><b>${HAB[h].n}</b></p>${quests().filter(q=>q.h===h).map(q=>`<button style="display:block;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--line);border-radius:0" data-do="editQ" data-id="${esc(q.id)}">${esc(q.n)} <span class="soft">${q.off?'hidden':PTS[q.s]}</span></button>`).join('')}`).join('')}
  <h3 style="margin-top:26px">Your data</h3><p class="soft">Everything is stored only on this phone. Back up weekly and choose Save to Files.</p><div class="row" style="flex-wrap:wrap"><button class="go" data-do="export">Back up</button><button class="alt" data-do="restore">Restore</button><button class="alt" data-do="copyAll">Copy</button></div><input id="file" type="file" accept=".json,application/json" hidden>`);$('file').onchange=e=>e.target.files[0]&&restoreFile(e.target.files[0])}
@@ -172,9 +175,9 @@ function qSheet(id){const q=quests().find(q=>q.id===id)||{id:'',n:'',h:'mind',s:
 /* ---------- 7. TIMER. Keeps going if the phone locks, because it stores the end time. ---------- */
 const calm=$('calm');let tick;
 function startTimer(q){if(!can())return;close();ls.set('timer',{id:q.id,end:Date.now()+q.t*6e4});showTimer()}
-function showTimer(){const t=ls.get('timer');if(!t)return;const q=quests().find(q=>q.id===t.id);if(!q){ls.set('timer',null);return}$('cName').textContent=q.n;$('cHint').textContent=q.br?'Breathe in as it grows, out as it shrinks.':'Put the phone face down. Your time keeps running.';calm.className=q.br?'br':'';if(!calm.open)calm.showModal();clearInterval(tick);
+function showTimer(){const t=ls.get('timer');if(!t)return;const q=quests().find(q=>q.id===t.id);if(!q){ls.set('timer',null);return}$('cName').textContent=q.n;$('cHint').textContent=q.br?'Breathe in as it grows, out as it shrinks.':'Put the phone face down. Your time keeps running.';calm.className=q.br?'br':'';BGM.hush(q.id==='m2');if(!calm.open)calm.showModal();clearInterval(tick);
  const f=()=>{const s=Math.ceil((t.end-Date.now())/1000);if(s<=0){if(!ready())return $('orb').textContent='Done';clearInterval(tick);ls.set('timer',null);calm.close();if(!D(today()).wins.some(w=>w.q===q.id))q.w?askSheet(q):win(q,{t:t.end});return}$('orb').textContent=(s/60|0)+':'+p2(s%60)};f();tick=setInterval(f,500)}
-$('cStop').onclick=()=>{clearInterval(tick);ls.set('timer',null);calm.close()};calm.oncancel=e=>e.preventDefault();
+$('cStop').onclick=()=>{clearInterval(tick);ls.set('timer',null);calm.close()};calm.oncancel=e=>e.preventDefault();calm.onclose=()=>BGM.hush(false);
 
 /* ---------- 8. THE RIVER ---------- */
 const art={
@@ -263,6 +266,13 @@ async function restoreFile(f){let d;try{d=JSON.parse(await f.text())}catch{}
 const dump=()=>JSON.stringify({saved:new Date().toISOString(),habits:HAB,wins:quests(),days:S.days,misc:S.misc},null,1);
 const act=e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)DO[b.dataset.do]?.(b)};
 document.addEventListener('click',act);$('gear').onclick=()=>DO.settings();
+/* ---------- 11. MUSIC. The tune itself is in music.js ---------- */
+const music=()=>({on:true,v:.6,...(ls.get('music')||{})});
+function setMusic(m){ls.set('music',m);$('bgm').setAttribute('aria-pressed',m.on);BGM.set(m.on,m.v)}
+setMusic(music());$('bgm').onclick=()=>{const m=music();setMusic({...m,on:!m.on})};
+document.addEventListener('click',()=>BGM.wake());
+document.addEventListener('input',e=>{if(e.target.id==='mv')setMusic({...music(),v:e.target.value/100})});
+document.addEventListener('visibilitychange',()=>document.hidden?BGM.rest():BGM.wake());
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.isle')){e.preventDefault();act(e)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.draft)ls.set('d-'+t.dataset.draft,t.value);if(t.id==='find'){find=t.value;more=14;const f=find.toLowerCase();$('hist').innerHTML=hist(Object.keys(S.days).sort().reverse().filter(k=>JSON.stringify([S.days[k].j,S.days[k].notes,(S.days[k].wins||[]).map(w=>[w.n,w.note])]).toLowerCase().includes(f)))||'<p class="soft">No day matches that.</p>'}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(late)render()},150));
